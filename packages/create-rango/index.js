@@ -26,7 +26,7 @@ const TEMPLATES = [
   {
     name: "cloudflare",
     label: "Cloudflare Workers",
-    hint: "Cloudflare Vite plugin + wrangler",
+    hint: "Cloudflare Vite plugin + cf",
   },
   {
     name: "vercel",
@@ -159,13 +159,14 @@ function detectPackageManager() {
 const SKIP_COPY = new Set([
   "node_modules",
   "dist",
+  ".cloudflare",
   ".wrangler",
   ".vercel",
   ".vite",
   ".turbo",
 ]);
 
-// Local credential files (wrangler `.dev.vars`, dotenv) must never be copied
+// Local credential files (`.dev.vars`, dotenv) must never be copied
 // into a scaffold either; mirrors scripts/sync-templates.mjs.
 function shouldSkipCopy(basename) {
   return (
@@ -225,6 +226,23 @@ function patchRouterVersion(file, version) {
     (_match, prefix) => `${prefix}${JSON.stringify(`^${version}`)}`,
   );
   fs.writeFileSync(file, next);
+}
+
+// The Worker name is the only `name:` in the template's cloudflare.config.ts.
+function patchWorkerName(file, name) {
+  if (!fs.existsSync(file)) return;
+  const source = fs.readFileSync(file, "utf8");
+  const nameProperty = /(\bname:\s*)"[^"]*"/;
+  if (!nameProperty.test(source)) {
+    throw new Error(`Cannot update the Worker name in ${file}`);
+  }
+  fs.writeFileSync(
+    file,
+    source.replace(
+      nameProperty,
+      (_match, prefix) => `${prefix}${JSON.stringify(name)}`,
+    ),
+  );
 }
 
 function patchJsonName(file, name) {
@@ -368,8 +386,8 @@ async function main() {
 
   copyTemplate(templateDir, targetDir);
   patchJsonName(path.join(targetDir, "package.json"), packageName);
-  patchJsonName(
-    path.join(targetDir, "wrangler.json"),
+  patchWorkerName(
+    path.join(targetDir, "cloudflare.config.ts"),
     toValidWorkerName(path.basename(targetDir)),
   );
 

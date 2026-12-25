@@ -25,7 +25,7 @@ plain-JavaScript flavor.
 | ------------ | ------------------------------------------------------------------ |
 | `basic`      | Any Node host — `npm run build` + `npm run start` (bundled server) |
 | `basic --js` | Same as `basic`, plain JavaScript                                  |
-| `cloudflare` | Cloudflare Workers — Cloudflare Vite plugin + `wrangler`           |
+| `cloudflare` | Cloudflare Workers — Cloudflare Vite plugin + `cf`                 |
 | `vercel`     | Vercel — Build Output API v3, `vercel deploy --prebuilt`           |
 
 ## Options

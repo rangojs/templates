@@ -1,5 +1,5 @@
 // Scaffold every template into a temp dir and assert the output shape:
-// files copied, _gitignore renamed, package.json / wrangler.json renamed.
+// files copied, _gitignore renamed, package and Worker names rewritten.
 import assert from "node:assert/strict";
 import { execFile, execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -18,6 +18,14 @@ const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "create-rango-smoke-"));
 // Keep the shape assertions below off the network; the latest-resolution
 // cases at the bottom exercise the registry path against local endpoints.
 process.env.CREATE_RANGO_SKIP_LATEST = "1";
+
+function workerName(appDir) {
+  const config = fs.readFileSync(
+    path.join(appDir, "cloudflare.config.ts"),
+    "utf8",
+  );
+  return config.match(/\bname: "([^"]*)"/)?.[1];
+}
 
 const cases = [
   ["basic", []],
@@ -72,7 +80,13 @@ for (const [templateName, extraFlags] of cases) {
     !fs.existsSync(path.join(appDir, "_gitignore")),
     `${templateName}: _gitignore not renamed`,
   );
-  for (const artifact of ["node_modules", "dist", ".wrangler", ".vercel"]) {
+  for (const artifact of [
+    "node_modules",
+    "dist",
+    ".cloudflare",
+    ".wrangler",
+    ".vercel",
+  ]) {
     assert.ok(
       !fs.existsSync(path.join(appDir, artifact)),
       `${templateName}: install/build artifact ${artifact} was scaffolded`,
@@ -94,13 +108,10 @@ for (const [templateName, extraFlags] of cases) {
   );
 
   if (base === "cloudflare") {
-    const wrangler = JSON.parse(
-      fs.readFileSync(path.join(appDir, "wrangler.json"), "utf8"),
-    );
     assert.equal(
-      wrangler.name,
+      workerName(appDir),
       `app-${templateName}`,
-      `${templateName}: wrangler name rewrite`,
+      `${templateName}: worker name rewrite`,
     );
   }
   if (!isJs) {
@@ -126,10 +137,11 @@ const oddPkg = JSON.parse(
   fs.readFileSync(path.join(oddDir, "package.json"), "utf8"),
 );
 assert.equal(oddPkg.name, "my_app.v2~x", "npm name keeps _ . ~");
-const oddWrangler = JSON.parse(
-  fs.readFileSync(path.join(oddDir, "wrangler.json"), "utf8"),
+assert.equal(
+  workerName(oddDir),
+  "my-app-v2-x",
+  "worker name is [a-z0-9-] only",
 );
-assert.equal(oddWrangler.name, "my-app-v2-x", "worker name is [a-z0-9-] only");
 
 // Awkward-but-valid directory names: leading dash must not leak into the
 // package name or produce an option-like `cd`; reserved/overlong names fall
