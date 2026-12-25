@@ -10,7 +10,6 @@ export default defineConfig({
     tailwindcss(),
     rango({ preset: "cloudflare" }),
     cloudflare({
-      configPath: "./wrangler.json",
       viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] },
     }),
   ],

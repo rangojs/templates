@@ -10,7 +10,7 @@
     "node_modules/",
     ".vercel/",
     ".vite/",
-    ".wrangler/",
+    ".cloudflare/",
     "pnpm-lock.yaml",
     "packages/create-rango/templates/"
   ]

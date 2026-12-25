@@ -18,13 +18,14 @@ if (process.argv.includes("--clean")) {
 const EXCLUDED = new Set([
   "node_modules",
   "dist",
+  ".cloudflare",
   ".wrangler",
   ".vercel",
   ".vite",
   ".turbo",
 ]);
 
-// Local credential files (wrangler `.dev.vars`, dotenv). A template's
+// Local credential files (`.dev.vars`, dotenv). A template's
 // _gitignore does not affect cpSync, so a checkout with local secrets would
 // otherwise publish them.
 function isSecretFile(basename) {

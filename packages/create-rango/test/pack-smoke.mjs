@@ -122,9 +122,12 @@ for (const { template, flags, router } of cases) {
   run(npmCommand, ["install", "--no-audit", "--no-fund"], { cwd: appDir });
   run(npmCommand, ["run", "check"], { cwd: appDir });
   run(npmCommand, ["run", "build"], { cwd: appDir });
+  const clientDir = label.startsWith("cloudflare")
+    ? ".cloudflare/output/v1/workers/default/assets"
+    : "dist/client";
   assert.ok(
-    fs.existsSync(path.join(appDir, "dist/client")),
-    `${label}: build produced no dist/client`,
+    fs.existsSync(path.join(appDir, clientDir)),
+    `${label}: build produced no ${clientDir}`,
   );
   console.log(`pack-smoke: ${label} scaffold+install+build ok`);
 }
